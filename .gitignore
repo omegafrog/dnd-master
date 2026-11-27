@@ -85,3 +85,5 @@ output/
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+# Harness runtime-only artifacts
+.io/
