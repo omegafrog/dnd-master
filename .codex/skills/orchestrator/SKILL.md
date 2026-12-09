@@ -1,0 +1,35 @@
+---
+name: orchestrator
+description: Coordinate a Harness workflow when the user invokes $orchestrator or /orchestrator, and continue an active workflow when the current user message answers its question, approves its result, requests a revision, or resumes it. Do not invoke for unrelated requests or Harness installation and updates.
+main_session: true
+---
+
+# orchestrator
+
+새 workflow는 Codex의 `$orchestrator` 또는 Claude Code의 `/orchestrator` 호출로 시작한다. 활성 workflow가 답변·승인·수정·재개를 기다리면 호출어 없는 자연어도 대화와 workflow 상태로 해석해 이어간다. 사용자의 실제 문구를 실행기에 그대로 넘기며, 일시정지·중단 요청 뒤에는 재개하지 않는다.
+
+## 현재 요청에 맞는 경로
+
+신규 요청이나 재개 시 현재 디렉터리에서 `node .harness/scripts/harness-context.mjs --entry`를 실행한다. 맞는 `next`가 있으면 우선한다. 출력에 `pending_ask`가 있으면 이번 사용자 턴 문장이 그 질문의 답이므로 요청을 다시 묻지 말고 원문 그대로 `node .harness/scripts/harness.mjs next --request '<사용자 메시지>'`로 넘긴다. 필요한 세션이 `session_verified: false`이면 대화를 확인할 수 없다고 알리고 멈춘다.
+
+사용자가 활성 workflow의 특정 단계를 다시 열거나 수정하라고 하면 [workflow-rewind](../workflow-rewind/SKILL.md)를 따른다(`references/coordination.md`).
+
+Harness 설치·업데이트·진단은 현재 checkout의 [Harness Maintenance](../../../.harness/internal-skills/harness-maintenance/GUIDE.md)를 따르며 workflow를 만들지 않는다. 새 workflow는 진입 명령이 안내한 `setup` 또는 [workflow-compose](../../../.harness/internal-skills/workflow-compose/GUIDE.md)로 시작한다. 제품 경로 검증·독립 E2E·legacy 구현 직접 요청일 때만 `references/capability-routing.md`를 연다.
+
+workflow가 없는 primary checkout에서는 사용자 요청 원문을 그대로 `node .harness/scripts/harness.mjs next --request '<verbatim>'`로 넘긴다. 같은 요청의 linked worktree가 있으면 runner가 `ask`로 선택지를 주고, 답은 `reply --text <verbatim> --intent <option id>`로 넘긴다. compose와 선택 해석은 runner가 한다. linked worktree 안의 계속 요청은 그 위치에서 잇고, 새·별개 workflow는 `primary_workspace_root`에서 `next --request`로 시작한다. 절차는 `references/coordination.md`의 “linked worktree 선택”을 따른다.
+
+## next/reply 루프
+
+workflow가 준비되면 `node .harness/scripts/harness.mjs next`를 실행하고 반환된 `kind`만 따른다. stage의 GUIDE·schema·산출물 본문과 Harness 소스·state 파일은 읽지 않는다.
+오케스트레이터는 턴 사이 기억이 없다고 보고, 사용자 턴마다 새 세션이어도 `next` 출력(`conversation`의 직전 질문·답 포함)에만 의존한다.
+
+- `spawn`: 주어진 `subagent_type`·`model`·`effort`와 `prompt`를 그대로 써서 서브에이전트 하나를 띄우고 끝날 때까지 기다린 뒤 다시 `next`를 실행한다.
+- `ask`: 내용을 한국어로 그대로 사용자에게 보여 주고 멈춘다. 사용자 대신 답하지 않는다. 사용자가 답하면 `node .harness/scripts/harness.mjs reply --text '<사용자 답 원문>'`에 판단한 의도를 붙인다. 실제 승인일 때만 `--intent approve`, 추천안 수용은 `--intent recommended`, 선택지 답은 `--choices '<JSON>'`이다. `code: FRONTEND_DESIGN_HANDOFF` ask는 사용자가 UI를 적용하며 핵심 화면·흐름을 말하면 `--intent ui_apply`, UI를 보류하면 `--intent ui_hold`로 넘긴다. 보류는 frontend-design-brief 시도 없이도 받으며, interface가 이번 실행의 UI 미적용을 기록한다. 수정 요청은 `--revise-text '<사용자 답 원문>' --revise-stage <stage-id>`로 넘긴다. 질문이 많으면 실행기가 최대 4개씩 묶어 `batch: {index, total}`과 함께 묻는다. `reply`는 현재 묶음의 답만 기록하고, 남은 묶음은 다음 `ask`로 이어진다. 마지막 묶음까지 답해야 worker가 모든 답을 받아 다시 실행된다. 새 session의 `ask`에 `reply_required: true`가 있으면 이번 턴의 `user_message`가 그 질문의 답이다. 같은 질문을 다시 묻지 말고 선택지에 대응해 `reply`를 실행하고, 자유 서술은 `--revise-text`로 원문 그대로 넘긴다.
+- `wait`: 기다린다. `recover`: 반환된 `next`를 따른다. `format_error`·`gate_error`와 `owner_stage` 재개도 실행기가 `next`로 처리한다. `done`: 결과를 사용자에게 보고한다.
+
+## 사용자 결정과 완료
+
+- 질문·승인 요청·결과 요약은 한국어로 보여 주고, 식별자·경로·명령은 원문을 보존한다.
+- 요구사항은 `bounded-context` 완료 후 한 번, 전술 설계와 기술·UI·API·데이터 결정은 `tactical-data` 완료 후 한 번 승인받는다. 사용자가 승인하기 전에는 진행하지 않는다.
+- 문구 일치를 요구하지 않고 답의 뜻으로 의도를 판단한다. 판단이 모호하면 사용자에게 다시 묻는다.
+- stage 순서는 실행기가 정하고, 실패·승인·worktree 세부는 `references/coordination.md`를 따른다.
