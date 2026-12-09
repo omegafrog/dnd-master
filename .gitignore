@@ -9,7 +9,14 @@
 /completions/
 
 # Harness runtime state
-/.harness/
+# Harness project-owned agent documents
+/.harness/*
+!/.harness/agents/
+/.harness/agents/*
+!/.harness/agents/EXEC.md
+!/.harness/agents/execution.json
+!/.harness/agents/implementation-guidance.md
+!/.harness/agents/testing-guidance.md
 /venv/
 # Harness runtime-only artifacts
 docs/plans/.runtime/
@@ -87,3 +94,10 @@ output/
 *.gate.lock*
 # Harness runtime-only artifacts
 .io/
+
+# BEGIN Harness-generated project artifacts
+/.harness/agents/execution.json
+/.harness/agents/implementation-guidance.md
+/.harness/agents/testing-guidance.md
+/docs/observability/victorialogs/
+# END Harness-generated project artifacts

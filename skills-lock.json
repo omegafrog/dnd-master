@@ -19,7 +19,7 @@
     "beads": {
       "source": "../../.npm/_npx/fbe9cdcd04ab7fd7/node_modules/@omegafrog/harness-codex",
       "sourceType": "local",
-      "computedHash": "9b2c6e27ecb525d27be3057f84606f5aa8050eb71470cb3f4e65ce88a949d203"
+      "computedHash": "07510452a4c85b3be19fc429a0ebf00cd5192beefcf9572cfcfdec8c2d406800"
     },
     "code-research": {
       "source": "../../.npm/_npx/fbe9cdcd04ab7fd7/node_modules/@omegafrog/harness-codex",
@@ -114,12 +114,12 @@
     "implement": {
       "source": "../../.npm/_npx/fbe9cdcd04ab7fd7/node_modules/@omegafrog/harness-codex",
       "sourceType": "local",
-      "computedHash": "31e3d3233615e7c77136c2e79b9ad2d1b2868b57a06c4521d75d93d9299ff8cc"
+      "computedHash": "6ebbd1349ef77b51196c45aea0db5d84b3331b7800d60ae3a044ee4e99813077"
     },
     "implement-wrapper": {
       "source": "../../.npm/_npx/fbe9cdcd04ab7fd7/node_modules/@omegafrog/harness-codex",
       "sourceType": "local",
-      "computedHash": "74c23c5b252d0c2b7aacc7c03c7a62e063ac0eb4630aeec5c7b5c9fc3984b20d"
+      "computedHash": "6829698295f50bb30827b572bf3b6663f57abaeaaf04c238d9d97ee23a019663"
     },
     "plantuml-diagrams": {
       "source": "../../.npm/_npx/fbe9cdcd04ab7fd7/node_modules/@omegafrog/harness-codex",
@@ -155,7 +155,7 @@
     "to-ticket": {
       "source": "../../.npm/_npx/fbe9cdcd04ab7fd7/node_modules/@omegafrog/harness-codex",
       "sourceType": "local",
-      "computedHash": "5a6f490ea50ccb5a2cf763ef028af9e4c99f0ad6054fb2fb666da1d1924e7b43"
+      "computedHash": "3529b1e72ac8e4af7a252d384ba9f288d0eb92a0a1f3b13e52bdab0b7c84eb32"
     }
   }
 }
