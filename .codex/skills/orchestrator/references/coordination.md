@@ -2,6 +2,8 @@
 
 정상 경로는 [SKILL.md](../SKILL.md)의 next/reply 루프다. 이 문서는 루프가 가리키는 세부 규칙만 둔다.
 
+실행기 명령과 복구 방법은 `node .harness/scripts/harness.mjs next --help` 또는 `node .harness/scripts/harness.mjs reply --help`에서 확인한다.
+
 ## stage 실패와 결과 없는 종료
 
 stage가 실패했거나 결과 없이 끝나면 실행기가 기록하고 `next`가 `recover` 또는 재실행 `spawn`을 준다. orchestrator는 그대로 따른다. 재실행 여부를 따로 판단하거나 "폐기하고 계속할지"를 묻지 않는다.
@@ -23,5 +25,6 @@ workflow가 없는 primary checkout에서는 사용자 요청 원문을 `node .h
 
 - 요구사항 stage(stakeholder-analysis~requirements-fix)는 stage별 승인 없이 진행하고 `bounded-context` 완료 후 한 번 승인받는다. 전술 설계와 기술·UI·API·데이터 결정은 `tactical-data` 완료 후 한 번 승인받는다.
 - 승인은 사용자의 실제 답일 때만 `--intent approve`로 넘긴다. 사용자 대신 답하지 않는다.
+- `--intent unblock` 답은 현재 ask에 대한 사용자의 새 답이어야 한다. ask 이전 답을 재사용하면 runner가 `REPLY_NOT_FROM_USER`로 거부한다. transcript를 읽을 수 없으면(owner 세션·파일 없음 등) 거부하지 않고 수락하되 last-reply에 `verification.unverified`로 남긴다.
 - 이미 저장된 답을 바꾸거나 끝난 stage에 사용자의 실제 답을 적용할 때는 `reply --revise-text '<사용자 답 원문>' --revise-stage <stage-id>`를 쓴다.
 - 사용자 문서의 문구를 찾으려고 파일을 grep·read하지 않는다. 제품 코드·테스트·Spec·계획·계약의 편집과 Git 작업은 소유 stage와 실행기에 맡긴다.
